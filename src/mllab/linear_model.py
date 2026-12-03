@@ -4,14 +4,19 @@ import numpy as np
 class LinearRegressionGD:
     """Regresión lineal entrenada mediante descenso de gradiente."""
 
-    def __init__(self, learning_rate: float = 0.01, n_iters: int = 1000) -> None:
+    def __init__(
+        self, learning_rate: float = 0.01, n_iters: int = 1000, alpha: float = 0.0
+    ) -> None:
         if not learning_rate > 0:
             raise ValueError("learning_rate debe ser mayor que cero")
         if not n_iters > 0:
             raise ValueError("n_iters debe ser mayor que cero")
+        if not alpha >= 0:
+            raise ValueError("alpha debe ser mayor o igual que cero")
 
         self.learning_rate: float = learning_rate
         self.n_iters: int = n_iters
+        self.alpha: float = alpha
         self.weights: np.ndarray | None = None
         self.bias: float = 0.0
         self.loss_history: list[float] = []
@@ -37,7 +42,9 @@ class LinearRegressionGD:
             y_pred: np.ndarray = X @ self.weights + self.bias
             error: np.ndarray = y_pred - y
             self.loss_history.append(float(np.mean(error**2)))
-            dw: np.ndarray = (2 / n_samples) * (X.T @ error)
+            dw: np.ndarray = (
+                (2 / n_samples) * (X.T @ error) + 2 * self.alpha * self.weights
+            )
             db: float = (2 / n_samples) * float(np.sum(error))
             self.weights -= self.learning_rate * dw
             self.bias -= self.learning_rate * db

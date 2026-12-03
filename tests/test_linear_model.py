@@ -22,6 +22,13 @@ def test_linear_regression_rejects_non_positive_hyperparameters(
         LinearRegressionGD(learning_rate=learning_rate, n_iters=n_iters)
 
 
+@pytest.mark.parametrize("alpha", [-0.1, float("nan")])
+def test_linear_regression_rejects_invalid_alpha(alpha: float) -> None:
+    """Rechaza valores negativos o no numéricos para la regularización."""
+    with pytest.raises(ValueError):
+        LinearRegressionGD(alpha=alpha)
+
+
 def test_linear_regression_fit_trains_and_resets_loss_history() -> None:
     """Entrena el modelo, predice la relación lineal y reinicia el historial."""
     X: np.ndarray = np.array([[0.0], [1.0], [2.0], [3.0]])
@@ -34,6 +41,26 @@ def test_linear_regression_fit_trains_and_resets_loss_history() -> None:
 
     model.fit(X, y)
     assert len(model.loss_history) == 500
+
+
+def test_linear_regression_ridge_reduces_weight_magnitude_on_noisy_data() -> None:
+    """La regularización Ridge reduce la norma de los pesos con datos ruidosos."""
+    rng: np.random.Generator = np.random.default_rng(42)
+    X: np.ndarray = rng.normal(size=(200, 4))
+    y: np.ndarray = X @ np.array([3.0, -2.0, 1.5, 0.5]) + rng.normal(
+        scale=0.5, size=200
+    )
+
+    unregularized: LinearRegressionGD = LinearRegressionGD(
+        learning_rate=0.01, n_iters=1000, alpha=0.0
+    ).fit(X, y)
+    regularized: LinearRegressionGD = LinearRegressionGD(
+        learning_rate=0.01, n_iters=1000, alpha=1.0
+    ).fit(X, y)
+
+    assert unregularized.weights is not None
+    assert regularized.weights is not None
+    assert np.linalg.norm(regularized.weights) < np.linalg.norm(unregularized.weights)
 
 
 @pytest.mark.parametrize(
