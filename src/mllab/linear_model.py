@@ -4,9 +4,7 @@ import numpy as np
 class LinearRegressionGD:
     """Regresión lineal entrenada mediante descenso de gradiente."""
 
-    def __init__(
-        self, learning_rate: float = 0.01, n_iters: int = 1000, alpha: float = 0.0
-    ) -> None:
+    def __init__( self, learning_rate: float = 0.01, n_iters: int = 1000, alpha: float = 0.0) -> None:
         if not learning_rate > 0:
             raise ValueError("learning_rate debe ser mayor que cero")
         if not n_iters > 0:
