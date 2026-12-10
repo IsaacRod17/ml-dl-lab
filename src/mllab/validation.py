@@ -25,7 +25,6 @@ def train_test_split(
 
     return X[train_indices], X[test_indices], y[train_indices], y[test_indices]
 
-
 def standardize_split(
     X_train: np.ndarray,
     X_test: np.ndarray,
